@@ -1,0 +1,6 @@
+STATE_WORLD = "world"
+STATE_ROLE = "role"
+STATE_ALIGNMENT = "alignment"
+STATE_CHARACTER = "character"
+STATE_STORY = "story"
+STATE_END = "end"
