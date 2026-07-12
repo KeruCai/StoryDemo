@@ -2,7 +2,8 @@ from openai import OpenAI
 from dotenv import load_dotenv
 import os
 
-from json_fixer import safe_parse
+from json_fixer import safe_parse, extract_json_string
+import json
 
 load_dotenv()
 
@@ -22,6 +23,15 @@ def call_llm(prompt):
     )
     return res.choices[0].message.content
 
-def run_llm_safe(call_fn, prompt, schema="generic"):
+def run_llm_safe(call_fn, prompt, schema="generic", use_json_fixer=True):
     raw = call_fn(prompt)
-    return safe_parse(raw, schema=schema)
+    if use_json_fixer:
+        return safe_parse(raw, schema=schema)
+
+    json_text = extract_json_string(raw)
+    if not json_text:
+        return None
+    try:
+        return json.loads(json_text)
+    except json.JSONDecodeError:
+        return None

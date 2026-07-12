@@ -3,16 +3,19 @@ from prompts import STORY_CONTRACT, CHARACTER_CONTRACT, NPC_CONTRACT, STORY_CONT
 from llm import call_llm, run_llm_safe
 
 
-def generate_story(state):
+def generate_story(state, no_state_reinject=False, use_json_fixer=True):
+    character_json = json.dumps(state["character"], ensure_ascii=False)
+    npc_json = json.dumps(state["npcs"], ensure_ascii=False)
+    if no_state_reinject:
+        character_json = json.dumps({})
+        npc_json = json.dumps([])
+
     prompt = STORY_CONTRACT.format(
         world=state["world"],
-        character_json=json.dumps(state["character"], ensure_ascii=False),
-        npc_json=json.dumps(state["npcs"], ensure_ascii=False)
+        character_json=character_json,
+        npc_json=npc_json
     )
-    # print("----------------------------------------")
-    # print(prompt)
-    # print("----------------------------------------")
-    result = run_llm_safe(call_llm, prompt)
+    result = run_llm_safe(call_llm, prompt, use_json_fixer=use_json_fixer)
     return result
 
 def generate_character(state):
@@ -56,13 +59,19 @@ def build_character_card(character, npc, story):
         "story": story
     }
 
-def generate_continue_story(state):
+def generate_continue_story(state, no_state_reinject=False, use_json_fixer=True):
+    character_json = json.dumps(state["character"], ensure_ascii=False)
+    npc_json = json.dumps(state["npcs"], ensure_ascii=False)
+    if no_state_reinject:
+        character_json = json.dumps({})
+        npc_json = json.dumps([])
+
     prompt = STORY_CONTINUE_CONTRACT.format(
         world=state["world"],
-        character_json=json.dumps(state["character"], ensure_ascii=False),
-        npc_json=json.dumps(state["npcs"], ensure_ascii=False),
+        character_json=character_json,
+        npc_json=npc_json,
         choice=state["choice"],
-        story = state["story"]["story"]
+        story=state["story"]["story"]
     )
-    result = run_llm_safe(call_llm, prompt)
+    result = run_llm_safe(call_llm, prompt, use_json_fixer=use_json_fixer)
     return result
