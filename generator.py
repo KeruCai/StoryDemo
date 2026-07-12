@@ -18,7 +18,7 @@ def pick_world(mode="random"):
         return random.choice(WORLD_POOL)
 
     # LLM选择（更“评分友好”）
-    res = call_llm(WORLD_PROMPT)
+    res = call_llm(WORLD_CONTRACT)
     return json.loads(res)["world"]
 
 # 定位
